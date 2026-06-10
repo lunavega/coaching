@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Coach Ceiling Diagnostic</title>
+<style>
+  :root{
+    --paper:#F6F4EE;
+    --card:#FFFFFF;
+    --ink:#21251F;
+    --muted:#6B6F66;
+    --green:#1E5C4B;
+    --green-deep:#14463A;
+    --brass:#A87B23;
+    --line:#DCD7C9;
+    --soft:#ECE8DC;
+    --danger:#9C3B2E;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:100vh;
+  }
+  .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+
+  header.app{
+    width:100%;
+    max-width:620px;
+    padding:22px 20px 0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .wordmark{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:15px;
+    letter-spacing:.04em;
+    color:var(--green-deep);
+  }
+  .wordmark b{font-weight:700}
+  .demo-pill{
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--brass);
+    border:1px solid var(--brass);
+    border-radius:999px;
+    padding:3px 10px;
+    opacity:.85;
+  }
+
+  main{
+    width:100%;
+    max-width:620px;
+    padding:16px 20px 56px;
+    flex:1;
+  }
+
+  .screen{display:none;animation:rise .45s ease both}
+  .screen.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .screen{animation:none}
+    *{transition:none !important}
+  }
+
+  /* progress */
+  .progress-wrap{margin:26px 0 18px}
+  .progress-meta{
+    display:flex;justify-content:space-between;
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:8px;
+  }
+  .progress-rail{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--green);transition:width .4s ease}
+
+  .eyebrow{
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--brass);margin-bottom:14px;font-weight:600;
+  }
+  h1{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:clamp(30px,6vw,40px);
+    line-height:1.12;
+    font-weight:600;
+    letter-spacing:-.01em;
+    margin-bottom:16px;
+  }
+  h2{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:clamp(23px,5vw,29px);
+    line-height:1.18;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .lede{color:var(--muted);font-size:17px;max-width:46ch;margin-bottom:28px}
+  .footnote{color:var(--muted);font-size:13px;margin-top:14px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--green);color:#fff;
+    border:none;border-radius:999px;
+    padding:14px 28px;
+    font-size:16px;font-weight:600;font-family:inherit;
+    cursor:pointer;
+    transition:background .15s ease,transform .12s ease;
+  }
+  .btn:hover{background:var(--green-deep)}
+  .btn:active{transform:scale(.985)}
+  .btn:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-ghost{
+    background:transparent;color:var(--green-deep);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{background:var(--soft)}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .linkish{
+    background:none;border:none;color:var(--muted);
+    font-size:14px;cursor:pointer;text-decoration:underline;
+    text-underline-offset:3px;font-family:inherit;padding:6px 2px;
+  }
+  .linkish:focus-visible{outline:3px solid var(--brass);outline-offset:2px;border-radius:4px}
+
+  /* intro stat strip */
+  .intro-strip{
+    display:flex;gap:0;margin:30px 0 6px;
+    border-top:1px solid var(--line);
+  }
+  .intro-strip div{
+    flex:1;padding:14px 14px 0 0;font-size:13px;color:var(--muted);
+  }
+  .intro-strip div strong{
+    display:block;color:var(--ink);font-size:15px;margin-bottom:2px;
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+
+  /* questions */
+  .q-title{margin-bottom:22px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .option{
+    text-align:left;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    font-size:16px;font-family:inherit;color:var(--ink);
+    cursor:pointer;
+    transition:border-color .12s ease,background .12s ease,transform .12s ease;
+    display:flex;align-items:center;gap:14px;
+  }
+  .option:hover{border-color:var(--green);background:#fff}
+  .option:active{transform:scale(.99)}
+  .option:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+  .option .key{
+    flex:0 0 auto;
+    width:26px;height:26px;border-radius:8px;
+    border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;color:var(--muted);
+  }
+  .option:hover .key{border-color:var(--green);color:var(--green)}
+  .back-row{margin-top:22px}
+
+  /* verdict gauge */
+  .gauge-card{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 24px 8px;
+    margin:8px 0 24px;
+    text-align:center;
+  }
+  .gauge-label{
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:4px;
+  }
+  .gauge-archetype{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:26px;font-weight:600;color:var(--green-deep);
+  }
+  #needle{transition:transform 1.2s cubic-bezier(.2,.7,.2,1);transform-origin:130px 120px}
+  .verdict-copy{font-size:17px;max-width:48ch;margin-bottom:26px}
+
+  /* booking */
+  .day-strip{
+    display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px;
+    scrollbar-width:thin;
+  }
+  .day{
+    flex:0 0 auto;min-width:74px;
+    background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+    padding:10px 8px;text-align:center;cursor:pointer;font-family:inherit;
+    transition:border-color .12s ease,background .12s ease;
+  }
+  .day:hover{border-color:var(--green)}
+  .day:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+  .day.selected{border-color:var(--green);background:var(--green);color:#fff}
+  .day .dow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .day .dom{font-size:19px;font-weight:700;font-family:"Iowan Old Style",Palatino,Georgia,serif}
+  .day .mon{font-size:11px;opacity:.75}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:8px}
+  .slot{
+    background:var(--card);border:1.5px solid var(--line);border-radius:10px;
+    padding:11px 8px;text-align:center;font-size:15px;font-family:inherit;cursor:pointer;
+    transition:border-color .12s ease,background .12s ease;
+  }
+  .slot:hover{border-color:var(--green)}
+  .slot:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+  .slot.selected{border-color:var(--green);background:var(--green);color:#fff}
+  .slot.taken{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+  .tz-note{font-size:13px;color:var(--muted);margin-bottom:22px}
+
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:600;letter-spacing:.03em;margin-bottom:6px}
+  .field input{
+    width:100%;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:13px 14px;
+    font-size:16px;font-family:inherit;color:var(--ink);
+  }
+  .field input:focus-visible{outline:3px solid var(--brass);outline-offset:1px;border-color:var(--green)}
+  .field .err{display:none;color:var(--danger);font-size:13px;margin-top:5px}
+  .field.invalid input{border-color:var(--danger)}
+  .field.invalid .err{display:block}
+
+  /* confirmation */
+  .confirm-card{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px;
+    margin:6px 0 22px;
+  }
+  .confirm-card dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
+  .confirm-card dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+  .confirm-card dd{font-size:16px;font-weight:600}
+  .seal{
+    width:54px;height:54px;border-radius:50%;
+    background:var(--green);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;margin-bottom:18px;
+  }
+
+  footer.app{
+    width:100%;max-width:620px;
+    padding:0 20px 26px;
+    font-size:12px;color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="wordmark"><b>Ceiling</b>&hairsp;Diagnostic</div>
+  <div class="demo-pill">Demo</div>
+</header>
+
+<main>
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen active" id="screen-intro" aria-label="Welcome">
+    <div style="margin-top:34px">
+      <div class="eyebrow">For coaches doing $10k to $30k months</div>
+      <h1>Find the leak that's capping your months</h1>
+      <p class="lede">Six questions, about a minute. You'll get a straight read on what's holding your revenue where it is, and if the fit is right, a call to map the fix.</p>
+      <div class="btn-row">
+        <button class="btn" onclick="startQuiz()">Start the diagnostic</button>
+      </div>
+      <p class="footnote">No email needed to see your result.</p>
+      <div class="intro-strip">
+        <div><strong>6 questions</strong>Answer honestly, not aspirationally</div>
+        <div><strong>1 verdict</strong>The bottleneck, named</div>
+        <div><strong>30 min call</strong>Only if you qualify</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="screen" id="screen-quiz" aria-label="Diagnostic questions">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="q-count">Question 1 of 6</span>
+        <span>~60 seconds</span>
+      </div>
+      <div class="progress-rail"><div class="progress-fill" id="q-fill"></div></div>
+    </div>
+    <h2 class="q-title" id="q-title"></h2>
+    <div class="options" id="q-options"></div>
+    <div class="back-row">
+      <button class="linkish" id="q-back" onclick="goBack()">Back</button>
+    </div>
+  </section>
+
+  <!-- ============ NOT A FIT ============ -->
+  <section class="screen" id="screen-notfit" aria-label="Not a fit yet">
+    <div style="margin-top:34px">
+      <div class="eyebrow">Your result</div>
+      <h1>Not yet, and that's a good answer</h1>
+      <p class="lede">This call is built for coaches already doing $10k+ months, and putting you on it now would waste your time more than ours. Get your first consistent $10k month, then come back. The door stays open.</p>
+      <div class="btn-row">
+        <a class="btn btn-ghost" href="#" onclick="event.preventDefault()" style="text-decoration:none">See the starter resource</a>
+        <button class="linkish" onclick="restart()">Start over</button>
+      </div>
+      <p class="footnote">Swap the button link for your low-ticket offer or free training.</p>
+    </div>
+  </section>
+
+  <!-- ============ VERDICT ============ -->
+  <section class="screen" id="screen-verdict" aria-label="Your verdict">
+    <div style="margin-top:26px">
+      <div class="eyebrow">Your result</div>
+      <div class="gauge-card">
+        <svg viewBox="0 0 260 140" width="100%" style="max-width:300px" role="img" aria-label="Bottleneck gauge">
+          <path d="M 20 120 A 110 110 0 0 1 240 120" fill="none" stroke="var(--soft)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M 20 120 A 110 110 0 0 1 75 25" fill="none" stroke="#C9D8CF" stroke-width="16" stroke-linecap="round"/>
+          <path d="M 80 22 A 110 110 0 0 1 180 22" fill="none" stroke="#9EBFAF" stroke-width="16" stroke-linecap="round"/>
+          <path d="M 185 25 A 110 110 0 0 1 240 120" fill="none" stroke="var(--green)" stroke-width="16" stroke-linecap="round"/>
+          <g id="needle">
+            <line x1="130" y1="120" x2="130" y2="32" stroke="var(--brass)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="130" cy="120" r="8" fill="var(--brass)"/>
+          </g>
+        </svg>
+        <div class="gauge-label">Primary bottleneck</div>
+        <div class="gauge-archetype" id="verdict-name"></div>
+        <p class="footnote" style="margin:6px 0 18px" id="verdict-tag"></p>
+      </div>
+      <p class="verdict-copy" id="verdict-copy"></p>
+      <div class="btn-row">
+        <button class="btn" onclick="showScreen('screen-booking'); buildBooking()">Book your call</button>
+        <button class="linkish" onclick="restart()">Retake</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOOKING ============ -->
+  <section class="screen" id="screen-booking" aria-label="Book your call">
+    <div style="margin-top:26px">
+      <div class="eyebrow">Step 2 of 2</div>
+      <h2>Pick your time</h2>
+      <p class="lede" style="margin-bottom:22px">30 minutes. You'll leave with a plan for the bottleneck above, whether or not we end up working together.</p>
+
+      <div class="day-strip" id="day-strip" role="listbox" aria-label="Available days"></div>
+      <div class="slots" id="slot-grid" role="listbox" aria-label="Available times"></div>
+      <p class="tz-note" id="tz-note"></p>
+
+      <div class="field" id="f-name">
+        <label for="in-name">Your name</label>
+        <input id="in-name" type="text" autocomplete="name" placeholder="First and last">
+        <div class="err">Add your name so we know who's calling.</div>
+      </div>
+      <div class="field" id="f-email">
+        <label for="in-email">Email for the calendar invite</label>
+        <input id="in-email" type="email" autocomplete="email" placeholder="you@yourcoachingbiz.com">
+        <div class="err">That email doesn't look right yet.</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn" id="btn-confirm" onclick="confirmBooking()" disabled>Confirm booking</button>
+        <button class="linkish" onclick="showScreen('screen-verdict')">Back to result</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONFIRMED ============ -->
+  <section class="screen" id="screen-confirmed" aria-label="Booking confirmed">
+    <div style="margin-top:40px">
+      <div class="seal" aria-hidden="true">&#10003;</div>
+      <h1 id="confirm-headline">You're booked</h1>
+      <p class="lede">A calendar invite is on its way. Come with your last 90 days of numbers handy and we'll make the half hour count.</p>
+      <div class="confirm-card">
+        <dl>
+          <dt>Call</dt><dd>Ceiling Breakdown Session</dd>
+          <dt>When</dt><dd id="confirm-when"></dd>
+          <dt>Length</dt><dd>30 minutes</dd>
+          <dt>Invite to</dt><dd id="confirm-email"></dd>
+          <dt>Focus</dt><dd id="confirm-focus"></dd>
+        </dl>
+      </div>
+      <button class="linkish" onclick="restart()">Run the diagnostic again</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app">
+  Demo build. The calendar is simulated and no data leaves this page.
+</footer>
+
+<script>
+/* ---------------- state ---------------- */
+const ARCH = {
+  LEADFLOW:   { name:"Lead Flow", angle:-62, tag:"Too few real conversations starting each week",
+    copy:"You start too few sales conversations each week to grow past where you are. Referrals carry most coaches to their first $10k, then progress stalls because referrals show up on their own schedule, not yours. The fix is a repeatable way to put qualified people on your calendar every single week." },
+  QUALIFICATION:{ name:"Call Quality", angle:-21, tag:"The wrong people are booking your calls",
+    copy:"People are finding you, but too many of the wrong ones are booking. Every call with someone who can't buy takes the slot a real buyer would've filled, and at your stage that quietly costs thousands a month. Tighten who gets on your calendar and your close rate climbs without a single extra lead." },
+  CAPACITY:   { name:"Delivery Ceiling", angle:21, tag:"Client delivery is eating your growth time",
+    copy:"Your calendar is full and revenue still won't move, because every new client costs hours you don't have. Past $10k, selling more of your time stops working as a growth plan. The next jump comes from restructuring how you deliver, so growth no longer depends on your week somehow getting longer." },
+  CONSISTENCY:{ name:"Feast and Famine", angle:62, tag:"Strong months followed by flat ones",
+    copy:"You can clearly make money. Predicting it is the part that's missing. A $22k month followed by an $8k month usually means client acquisition runs on bursts of your effort instead of a system that keeps working while you deliver. Smooth the inputs and the swings flatten out." }
+};
+
+const QUESTIONS = [
+  {
+    title:"Where's your coaching revenue sitting right now, per month?",
+    gate:true,
+    options:[
+      {label:"Under $10k", gateOut:true},
+      {label:"$10k to $15k", pts:{}},
+      {label:"$15k to $30k", pts:{}},
+      {label:"Over $30k", pts:{}}
+    ]
+  },
+  {
+    title:"Where do most new clients actually come from?",
+    options:[
+      {label:"Referrals and word of mouth", pts:{LEADFLOW:2}},
+      {label:"Organic content and DMs from it", pts:{QUALIFICATION:2}},
+      {label:"Paid ads", pts:{QUALIFICATION:1, CONSISTENCY:1}},
+      {label:"Cold outreach I do myself", pts:{CONSISTENCY:2}}
+    ]
+  },
+  {
+    title:"What does a normal week on your calendar look like?",
+    options:[
+      {label:"Packed wall to wall with client delivery", pts:{CAPACITY:2}},
+      {label:"Half delivery, half sales calls", pts:{CAPACITY:1, QUALIFICATION:1}},
+      {label:"More empty slots than I'd like to admit", pts:{LEADFLOW:2}},
+      {label:"Completely different every week", pts:{CONSISTENCY:2}}
+    ]
+  },
+  {
+    title:"How do you deliver right now?",
+    options:[
+      {label:"1:1 only", pts:{CAPACITY:2}},
+      {label:"1:1 plus a group offer", pts:{CAPACITY:1}},
+      {label:"Group or cohort programs", pts:{LEADFLOW:1}},
+      {label:"A mix, including digital products", pts:{CONSISTENCY:1}}
+    ]
+  },
+  {
+    title:"What have you already tried to break through the ceiling?",
+    options:[
+      {label:"Posting more content", pts:{QUALIFICATION:1, LEADFLOW:1}},
+      {label:"Raising my prices", pts:{CAPACITY:1}},
+      {label:"Hiring help", pts:{CONSISTENCY:1}},
+      {label:"Honestly, nothing structured yet", pts:{LEADFLOW:1}}
+    ]
+  },
+  {
+    title:"Last one. What frustrates you most about this stage?",
+    options:[
+      {label:"Not enough sales calls happening, period", pts:{LEADFLOW:3}},
+      {label:"Calls full of people who can't invest", pts:{QUALIFICATION:3}},
+      {label:"Delivery eats the time I'd use to grow", pts:{CAPACITY:3}},
+      {label:"One great month, then a flat one", pts:{CONSISTENCY:3}}
+    ]
+  }
+];
+
+let qIndex = 0;
+let answers = [];
+let scores = { LEADFLOW:0, QUALIFICATION:0, CAPACITY:0, CONSISTENCY:0 };
+let booking = { day:null, slot:null };
+let verdictKey = null;
+
+/* ---------------- flow ---------------- */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"auto"});
+}
+
+function startQuiz(){
+  qIndex = 0; answers = [];
+  scores = { LEADFLOW:0, QUALIFICATION:0, CAPACITY:0, CONSISTENCY:0 };
+  renderQuestion();
+  showScreen("screen-quiz");
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[qIndex];
+  document.getElementById("q-count").textContent = "Question " + (qIndex+1) + " of " + QUESTIONS.length;
+  document.getElementById("q-fill").style.width = (qIndex / QUESTIONS.length * 100) + "%";
+  document.getElementById("q-title").textContent = q.title;
+  document.getElementById("q-back").style.visibility = qIndex === 0 ? "hidden" : "visible";
+
+  const wrap = document.getElementById("q-options");
+  wrap.innerHTML = "";
+  const keys = ["A","B","C","D"];
+  q.options.forEach((opt,i)=>{
+    const b = document.createElement("button");
+    b.className = "option";
+    b.innerHTML = '<span class="key">'+keys[i]+'</span><span>'+opt.label+'</span>';
+    b.onclick = ()=>answer(opt);
+    wrap.appendChild(b);
+  });
+}
+
+function answer(opt){
+  answers[qIndex] = opt;
+  if(opt.gateOut){ showScreen("screen-notfit"); return; }
+  if(qIndex < QUESTIONS.length - 1){
+    qIndex++;
+    renderQuestion();
+  } else {
+    tallyAndShowVerdict();
+  }
+}
+
+function goBack(){
+  if(qIndex === 0) return;
+  qIndex--;
+  renderQuestion();
+}
+
+function tallyAndShowVerdict(){
+  scores = { LEADFLOW:0, QUALIFICATION:0, CAPACITY:0, CONSISTENCY:0 };
+  answers.forEach(a=>{
+    if(!a || !a.pts) return;
+    for(const k in a.pts) scores[k] += a.pts[k];
+  });
+  verdictKey = Object.keys(scores).reduce((a,b)=> scores[b] > scores[a] ? b : a);
+  const v = ARCH[verdictKey];
+  document.getElementById("verdict-name").textContent = v.name;
+  document.getElementById("verdict-tag").textContent = v.tag;
+  document.getElementById("verdict-copy").textContent = v.copy;
+  showScreen("screen-verdict");
+  const needle = document.getElementById("needle");
+  needle.style.transform = "rotate(0deg)";
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{ needle.style.transform = "rotate(" + v.angle + "deg)"; }, 150);
+  });
+}
+
+function restart(){
+  booking = { day:null, slot:null };
+  document.getElementById("in-name").value = "";
+  document.getElementById("in-email").value = "";
+  showScreen("screen-intro");
+}
+
+/* ---------------- booking ---------------- */
+const SLOT_TIMES = ["9:00 AM","10:30 AM","1:00 PM","3:30 PM","5:00 PM"];
+
+function nextWeekdays(n){
+  const days = [];
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  while(days.length < n){
+    const dow = d.getDay();
+    if(dow !== 0 && dow !== 6) days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+function seedTaken(date, idx){
+  // deterministic pseudo-random so the demo feels stable
+  const s = date.getDate() * 7 + idx * 13;
+  return (s % 5) === 0;
+}
+
+function buildBooking(){
+  const strip = document.getElementById("day-strip");
+  strip.innerHTML = "";
+  const days = nextWeekdays(7);
+  const dowNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const monNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  days.forEach((d,i)=>{
+    const b = document.createElement("button");
+    b.className = "day";
+    b.setAttribute("role","option");
+    b.innerHTML = '<div class="dow">'+dowNames[d.getDay()]+'</div><div class="dom">'+d.getDate()+'</div><div class="mon">'+monNames[d.getMonth()]+'</div>';
+    b.onclick = ()=>{
+      booking.day = d; booking.slot = null;
+      strip.querySelectorAll(".day").forEach(x=>x.classList.remove("selected"));
+      b.classList.add("selected");
+      buildSlots(d);
+      updateConfirmState();
+    };
+    strip.appendChild(b);
+    if(i === 0){ b.click(); }
+  });
+
+  try{
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    document.getElementById("tz-note").textContent = "Times shown in your timezone (" + tz + ").";
+  }catch(e){
+    document.getElementById("tz-note").textContent = "Times shown in your local timezone.";
+  }
+}
+
+function buildSlots(day){
+  const grid = document.getElementById("slot-grid");
+  grid.innerHTML = "";
+  SLOT_TIMES.forEach((t,i)=>{
+    const taken = seedTaken(day, i);
+    const b = document.createElement("button");
+    b.className = "slot" + (taken ? " taken" : "");
+    b.setAttribute("role","option");
+    b.textContent = t;
+    if(taken){ b.disabled = true; }
+    else {
+      b.onclick = ()=>{
+        booking.slot = t;
+        grid.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));
+        b.classList.add("selected");
+        updateConfirmState();
+      };
+    }
+    grid.appendChild(b);
+  });
+}
+
+function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+
+function updateConfirmState(){
+  const name = document.getElementById("in-name").value.trim();
+  const email = document.getElementById("in-email").value.trim();
+  document.getElementById("btn-confirm").disabled = !(booking.day && booking.slot && name && validEmail(email));
+}
+document.getElementById("in-name").addEventListener("input", ()=>{
+  document.getElementById("f-name").classList.remove("invalid");
+  updateConfirmState();
+});
+document.getElementById("in-email").addEventListener("input", ()=>{
+  document.getElementById("f-email").classList.remove("invalid");
+  updateConfirmState();
+});
+
+function confirmBooking(){
+  const nameEl = document.getElementById("in-name");
+  const emailEl = document.getElementById("in-email");
+  let ok = true;
+  if(!nameEl.value.trim()){ document.getElementById("f-name").classList.add("invalid"); ok = false; }
+  if(!validEmail(emailEl.value.trim())){ document.getElementById("f-email").classList.add("invalid"); ok = false; }
+  if(!ok || !booking.day || !booking.slot) return;
+
+  const d = booking.day;
+  const dowFull = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()];
+  const monFull = ["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()];
+  const firstName = nameEl.value.trim().split(" ")[0];
+
+  document.getElementById("confirm-headline").textContent = "You're booked, " + firstName;
+  document.getElementById("confirm-when").textContent = dowFull + ", " + monFull + " " + d.getDate() + " at " + booking.slot;
+  document.getElementById("confirm-email").textContent = emailEl.value.trim();
+  document.getElementById("confirm-focus").textContent = verdictKey ? ARCH[verdictKey].name : "General";
+  showScreen("screen-confirmed");
+}
+</script>
+</body>
+</html>
